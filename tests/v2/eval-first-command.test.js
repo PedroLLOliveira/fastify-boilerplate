@@ -3,79 +3,7 @@ import assert from 'node:assert';
 import fs from 'fs/promises';
 import path from 'path';
 import os from 'os';
-import { spawn } from 'child_process';
-import { fileURLToPath } from 'url';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const CLI_PATH = path.resolve(__dirname, '../../bin/cli.js');
-
-function runCommand(command, args, cwd) {
-  return new Promise((resolve, reject) => {
-    const { NODE_TEST_CONTEXT, ...childEnv } = process.env;
-    const proc = spawn(command, args, { cwd, shell: true, stdio: 'pipe', env: childEnv });
-    let stdout = '';
-    let stderr = '';
-    proc.stdout.on('data', (data) => { stdout += data.toString(); });
-    proc.stderr.on('data', (data) => { stderr += data.toString(); });
-    proc.on('close', (code) => {
-      if (code !== 0) {
-        reject(new Error(`Command ${command} ${args.join(' ')} failed with code ${code}.\nStderr: ${stderr}\nStdout: ${stdout}`));
-      } else {
-        resolve(stdout);
-      }
-    });
-  });
-}
-
-// Sobe "npm run dev" como líder de um novo grupo de processos, para que
-// predev (docker compose, migrate, seed) e o tsx watch (e o node que ele
-// respawna) possam ser derrubados de uma vez só no teardown.
-function startDev(cwd) {
-  const { NODE_TEST_CONTEXT, ...childEnv } = process.env;
-  let output = '';
-  const proc = spawn('npm', ['run', 'dev'], { cwd, shell: true, stdio: 'pipe', env: childEnv, detached: true });
-  proc.stdout.on('data', (d) => { output += d.toString(); });
-  proc.stderr.on('data', (d) => { output += d.toString(); });
-  return { proc, getOutput: () => output };
-}
-
-// Retorna se o processo fechou sozinho depois do SIGTERM (graceful) ou
-// precisou do SIGKILL de força depois do timeout — usado tanto pra cleanup
-// quanto pra afirmar de verdade que o shutdown gracioso (achado 10)
-// funciona, não só "eventualmente morre".
-function stopDev(proc, { assertGraceful = false } = {}) {
-  return new Promise((resolve) => {
-    if (!proc || proc.exitCode !== null) return resolve(true);
-    let killedForcefully = false;
-    const forceKill = setTimeout(() => {
-      killedForcefully = true;
-      try { process.kill(-proc.pid, 'SIGKILL'); } catch { /* já morreu */ }
-    }, assertGraceful ? 10000 : 5000);
-    proc.once('close', () => { clearTimeout(forceKill); resolve(!killedForcefully); });
-    try {
-      process.kill(-proc.pid, 'SIGTERM');
-    } catch {
-      clearTimeout(forceKill);
-      resolve(true);
-    }
-  });
-}
-
-async function waitForHealth(url, timeoutMs, getOutput) {
-  const start = Date.now();
-  let lastErr;
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const res = await fetch(url);
-      return res;
-    } catch (err) {
-      lastErr = err;
-      await new Promise((r) => setTimeout(r, 500));
-    }
-  }
-  throw new Error(`Timeout esperando ${url}: ${lastErr}\n--- saída do "npm run dev" ---\n${getOutput()}`);
-}
+import { CLI_PATH, runCommand, startDev, stopDev, waitForHealth } from './helpers/commands.js';
 
 const PROFILES = [
   { id: 'minimal', needsDocker: false },
@@ -114,7 +42,7 @@ for (const { id, needsDocker } of PROFILES) {
       console.log(`[FIRST-CMD:${id}] npm run dev...`);
       dev = startDev(projectPath);
 
-      const healthRes = await waitForHealth('http://localhost:3000/health', 60000, dev.getOutput);
+      const healthRes = await waitForHealth('http://localhost:3000/health', 60000, dev);
       assert.strictEqual(healthRes.status, 200, '/health deveria responder 200');
       const healthBody = await healthRes.json();
       assert.strictEqual(healthBody.status, 'ok');
@@ -142,20 +70,21 @@ for (const { id, needsDocker } of PROFILES) {
         assert.strictEqual(readyAfterDbDown.status, 503, '/ready deveria refletir o banco fora do ar');
       }
 
-      // Contrato: shutdown controlado (achado 10) — SIGTERM precisa fechar
-      // o processo sozinho, sem precisar do SIGKILL de força do teardown.
-      console.log(`[FIRST-CMD:${id}] Confirmando shutdown gracioso (SIGTERM)...`);
-      const exitedGracefully = await stopDev(dev.proc, { assertGraceful: true });
+      // No Unix, stopDev também valida o shutdown via SIGTERM.
+      console.log(`[FIRST-CMD:${id}] Encerrando o servidor de desenvolvimento...`);
+      await stopDev(dev);
       dev = undefined; // já finalizado, não repetir no finally
-      assert.ok(exitedGracefully, 'o processo deveria encerrar sozinho após SIGTERM, sem precisar de SIGKILL');
 
       console.log(`[FIRST-CMD:${id}] "npm install && npm run dev" honrou a promessa.`);
     } finally {
-      await stopDev(dev?.proc);
-      if (needsDocker) {
-        await runCommand('docker', ['compose', 'down', '-v'], projectPath).catch(() => {});
+      try {
+        await stopDev(dev);
+      } finally {
+        if (needsDocker) {
+          await runCommand('docker', ['compose', 'down', '-v'], projectPath).catch(() => {});
+        }
+        await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
       }
-      await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
     }
   });
 }

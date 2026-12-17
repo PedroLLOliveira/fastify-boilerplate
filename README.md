@@ -80,14 +80,21 @@ npm test           # suíte de testes (node:test ou Vitest, conforme o trait esc
 Profiles com Postgres também ganham `db:migrate`, `db:seed`, `db:reset` e `predev` (que encadeia
 compose + migrate + seed automaticamente).
 
+O `npm test` funciona no Windows e em sistemas Unix com os dois traits de testes.
+Projetos gerados antes dessa correção precisam incorporar o script e o arquivo
+do trait correspondente para usar o novo executor.
+
 ---
 
 ## 🤝 Como contribuir
 
 1. Fork e branch descritiva (ex.: `feat/nova-capability-redis`).
-2. `npm ci && npm test` — roda os testes unitários do gerador e os evals E2E (geram projeto de
-   verdade em diretório temporário, instalam dependências reais e, quando aplicável, sobem
-   Postgres via Docker).
+2. Rode `npm install`, `npm run docs:support-matrix:check` e `npm test`. Os evals
+   E2E também podem ser executados com `npm run test:e2e`. Esses comandos funcionam
+   no PowerShell ou no cmd, inclusive em um checkout com espaços no caminho.
+   Os evals geram projetos em diretórios temporários e instalam as dependências.
+   Para os perfis PostgreSQL, deixe o Docker Compose disponível (Docker Desktop
+   no Windows) e as portas locais 3000 e 5432 livres.
 3. Toda mudança que altera geração precisa atualizar entrada do CLI, dependências, arquivos,
    testes e documentação afetados — ver `AGENTS.md` e a constituição em
    `.specify/memory/constitution.md`.
