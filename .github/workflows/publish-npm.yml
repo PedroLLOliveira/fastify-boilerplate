@@ -1,0 +1,65 @@
+name: Publish to npm
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  queue: max
+
+jobs:
+  verify:
+    if: github.repository == 'PedroLLOliveira/fastify-boilerplate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Consultar a versão no npm
+        id: release
+        run: node scripts/plan-npm-publish.js
+      - name: Validar a versão e inspecionar o pacote
+        if: steps.release.outputs.tag != ''
+        run: |
+          npm install --ignore-scripts
+          npm run docs:support-matrix:check
+          npm test
+          npm pack --dry-run --ignore-scripts
+
+  publish:
+    needs: verify
+    if: needs.verify.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+      - name: Revalidar a versão antes de publicar
+        id: release
+        run: node scripts/plan-npm-publish.js
+      - name: Publicar versão estável no canal latest
+        if: steps.release.outputs.tag == 'latest'
+        run: npm publish --ignore-scripts --access public
+      - name: Publicar pré-release no canal next
+        if: steps.release.outputs.tag == 'next'
+        run: npm publish --ignore-scripts --access public --tag next
