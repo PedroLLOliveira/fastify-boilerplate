@@ -10,6 +10,9 @@
 | F-FASTIFY-VALIDATION | [Fastify Validation and Serialization](https://fastify.dev/docs/latest/Reference/Validation-and-Serialization/) | JSON Schema, validação de request e serialização de resposta |
 | F-FASTIFY-TESTING | [Fastify Testing](https://fastify.dev/docs/latest/Guides/Testing/) | `app.inject()` e padrões de teste de aplicação Fastify |
 | F-NODE-RELEASES | [Node.js Releases](https://nodejs.org/en/about/previous-releases) | política de usar versões LTS/maintenance LTS em produção |
+| F-NPM-TRUSTED-PUBLISHERS | [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) | autenticação OIDC e configuração do publicador no GitHub Actions |
+| F-NPM-DIST-TAGS | [npm dist-tags](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/) | canais `latest` e `next` para versões publicadas |
+| F-GITHUB-ACTIONS-CONCURRENCY | [GitHub Actions workflow concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) | fila de publicações na `main` |
 | F-REPO-HISTORY | [fastify-boilerplate](https://github.com/PedroLLOliveira/fastify-boilerplate) | baseline, histórico de migração (v1 removida em v2.1.0, ver ADR-004) e rastreabilidade de decisões |
 
 ## Regra de atualização
