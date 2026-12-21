@@ -15,6 +15,9 @@
 | F-NPM-TRUSTED-PUBLISHERS | [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) | autenticação OIDC e configuração do publicador no GitHub Actions |
 | F-NPM-DIST-TAGS | [npm dist-tags](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/) | canais `latest` e `next` para versões publicadas |
 | F-GITHUB-ACTIONS-CONCURRENCY | [GitHub Actions workflow concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) | fila de publicações na `main` |
+| F-VSCODE-DEVCONTAINERS | [Create a Dev Container](https://code.visualstudio.com/docs/devcontainers/create-dev-container) | configuração, instalação e portas do Dev Container |
+| F-VSCODE-DEVCONTAINERS-VOLUMES | [Improve disk performance](https://code.visualstudio.com/remote/advancedcontainers/improve-performance) | volume para isolar `node_modules` e permissões do usuário |
+| F-DEVCONTAINERS-CLI | [Dev Container CLI](https://github.com/devcontainers/cli) | execução das evals em um Dev Container real |
 | F-REPO-HISTORY | [fastify-boilerplate](https://github.com/PedroLLOliveira/fastify-boilerplate) | baseline, histórico de migração (v1 removida em v2.1.0, ver ADR-004) e rastreabilidade de decisões |
 
 ## Regra de atualização

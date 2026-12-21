@@ -1,3 +1,9 @@
+# Em desenvolvimento
+
+- O perfil `clean` pode gerar um Dev Container opcional com `--devcontainer`.
+
+---
+
 # fastify-boilerplate v2.1.3-beta.1
 
 Pré-release para validar a publicação automática no canal `next` com as

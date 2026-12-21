@@ -14,6 +14,12 @@
 | `mvc` | MVC | none | suportado | `eval-mvc.test.js` |
 | `clean` | Clean | none | suportado | `eval-clean.test.js` |
 
+## Ambiente de desenvolvimento opcional
+
+| Profile | Opção | Ambiente | Eval E2E |
+|---|---|---|---|
+| `clean` | `--devcontainer` | Dev Container com Node.js 22 | `eval-clean-devcontainer.test.js` |
+
 ## Política
 
 - `supported`: pode aparecer no wizard e no README principal; tem eval E2E verde em CI.
