@@ -12,6 +12,9 @@
 | F-NODE-RELEASES | [Node.js Releases](https://nodejs.org/en/about/previous-releases) | política de usar versões LTS/maintenance LTS em produção |
 | F-NODE-CHILD-PROCESS | [Node.js Child Process](https://nodejs.org/api/child_process.html) | execução de comandos e comportamento dos sinais no Windows |
 | F-NODE-TEST-CLI | [Node.js 20 Test Runner](https://nodejs.org/download/release/v20.0.0/docs/api/test.html) | execução de testes a partir de caminhos explícitos |
+| F-NPM-TRUSTED-PUBLISHERS | [npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) | autenticação OIDC e configuração do publicador no GitHub Actions |
+| F-NPM-DIST-TAGS | [npm dist-tags](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/) | canais `latest` e `next` para versões publicadas |
+| F-GITHUB-ACTIONS-CONCURRENCY | [GitHub Actions workflow concurrency](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) | fila de publicações na `main` |
 | F-REPO-HISTORY | [fastify-boilerplate](https://github.com/PedroLLOliveira/fastify-boilerplate) | baseline, histórico de migração (v1 removida em v2.1.0, ver ADR-004) e rastreabilidade de decisões |
 
 ## Regra de atualização
