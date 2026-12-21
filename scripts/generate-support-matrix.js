@@ -81,12 +81,12 @@ A v2 não promete "todos os ORMs". Perfis são combinações deliberadas. Prisma
 }
 
 function main() {
-  const content = render();
+  const content = render().replace(/\r\n/g, '\n');
   const check = process.argv.includes('--check');
 
   if (check) {
     const current = fs.existsSync(OUTPUT_PATH) ? fs.readFileSync(OUTPUT_PATH, 'utf8') : null;
-    if (current !== content) {
+    if (current?.replace(/\r\n/g, '\n') !== content) {
       console.error(
         `${OUTPUT_PATH} está desatualizado em relação aos profiles.\n` +
         'Rode `npm run docs:support-matrix` e commite o resultado.'
