@@ -13,6 +13,10 @@ O workflow [Publish to npm](../../.github/workflows/publish-npm.yml) roda a cada
 na `main` de `PedroLLOliveira/fastify-boilerplate`, inclusive ao fazer merge de um PR.
 A versão em `package.json` define a publicação.
 
+Para publicar uma versão, atualize o campo `version` em `package.json`.
+PRs que só integram mudanças podem manter a versão publicada. O workflow
+escolhe o canal pela versão ao receber o push na `main`.
+
 | Exemplo de versão | Canal no npm | Instalação |
 |---|---|---|
 | `2.2.0` | `latest` | `npm install fastify-boilerplate` |

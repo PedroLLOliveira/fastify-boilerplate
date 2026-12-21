@@ -1,3 +1,11 @@
+# fastify-boilerplate v2.1.3-beta.1
+
+Pré-release para validar a publicação automática no canal `next` com as
+correções da versão estável `2.1.2`. Para experimentar, use
+`npm install fastify-boilerplate@next`.
+
+---
+
 # fastify-boilerplate v2.1.2
 
 - Os testes E2E rodam no Windows a partir de caminhos com espaços e acentos. Os apps gerados executam `npm test` com `node:test` ou Vitest.
