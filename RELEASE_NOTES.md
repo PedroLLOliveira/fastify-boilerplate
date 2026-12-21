@@ -1,3 +1,11 @@
+# fastify-boilerplate v2.1.2
+
+- Os testes E2E rodam no Windows a partir de caminhos com espaços e acentos. Os apps gerados executam `npm test` com `node:test` ou Vitest.
+- A checagem da matriz de suporte aceita LF e CRLF. As migrations do Kysely usam URLs de arquivo para funcionar também no Windows.
+- A publicação no npm roda após os testes em pushes na `main` quando a versão é inédita. Versões estáveis vão para `latest` e pré-releases vão para `next`.
+
+---
+
 # fastify-boilerplate v2.1.0 — Roadmap "Primeiro comando" completo
 
 Sete fases, um único motor. Esta versão fecha o roadmap "Primeiro comando": a v2.0.0 tinha a arquitetura certa, mas o contrato entre o que o CLI promete e o que aterrissa no disco estava quebrado em vários pontos, e a rede de verificação que deveria pegar isso estava desligada. v2.1.0 é a versão em que `npm install && npm run dev` funciona de verdade, nos 6 profiles herdados da v2.0.0 mais um novo.
