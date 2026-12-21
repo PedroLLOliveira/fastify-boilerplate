@@ -5,6 +5,21 @@
 > estrutura `domain/`/`application/`/`infra/`/`main/` abaixo. O CRUD de `users` é design-alvo para
 > quando o profile ganhar uma capability de persistência — ainda não existe.
 
+## Executar o exemplo gerado
+
+```bash
+npx fastify-boilerplate --profile clean --projectName clean-app --devcontainer
+```
+
+Abra a pasta `clean-app` no VS Code com Docker ativo e a extensão **Dev Containers**
+instalada. Na paleta de comandos, execute **Dev Containers: Reopen in Container**.
+Depois da instalação automática das dependências, rode `npm run dev` no terminal
+do container e teste `http://localhost:3000/health`. O container usa um volume
+próprio para `node_modules`.
+
+Para desenvolver no host, rode `npm install` e `npm run dev` na pasta gerada.
+O perfil também pode ser gerado omitindo a flag `--devcontainer`.
+
 ## Quando usar
 
 Para domínios com invariantes relevantes, múltiplos adapters e necessidade real de substituir infraestrutura. Não use só para multiplicar camadas.
@@ -65,3 +80,4 @@ app.post('/users', { schema: createUserSchema }, async (request, reply) => {
 - [F-FASTIFY-PLUGINS]
 - [F-FASTIFY-VALIDATION]
 - [F-FASTIFY-TESTING]
+- [F-VSCODE-DEVCONTAINERS]

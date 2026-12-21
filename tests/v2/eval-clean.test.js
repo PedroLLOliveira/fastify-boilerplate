@@ -14,6 +14,10 @@ test('V2 E2E Eval - Profile Clean', async () => {
     console.log('[E2E-Clean] Generating project in', tmpDir);
     await runCommand('node', [CLI_PATH, '--profile', 'clean', '--projectName', projectName], tmpDir);
 
+    await assert.rejects(fs.stat(path.join(projectPath, '.devcontainer')), { code: 'ENOENT' });
+    const readme = await fs.readFile(path.join(projectPath, 'README.md'), 'utf8');
+    assert.doesNotMatch(readme, /^## Desenvolver no Dev Container$/m);
+
     const pkgContent = await fs.readFile(path.join(projectPath, 'package.json'), 'utf8');
     const pkg = JSON.parse(pkgContent);
     assert.ok(pkg.scripts.dev, 'Should have dev script');

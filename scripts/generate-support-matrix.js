@@ -19,7 +19,7 @@ import { modularCorsProfile } from '../lib/v2/profiles/modular-cors.js';
 import { modularPgKyselyProfile } from '../lib/v2/profiles/modular-pg-kysely.js';
 import { modularPgSequelizeProfile } from '../lib/v2/profiles/modular-postgres-sequelize.js';
 import { mvcProfile } from '../lib/v2/profiles/mvc.js';
-import { cleanProfile } from '../lib/v2/profiles/clean.js';
+import { cleanProfile, cleanDevContainerProfile } from '../lib/v2/profiles/clean.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -44,10 +44,15 @@ const PROFILES = [
   { profile: cleanProfile, arquitetura: 'Clean', persistencia: 'none', evalFile: 'tests/v2/eval-clean.test.js' }
 ];
 
+function renderEval(evalFile) {
+  return fs.existsSync(path.join(ROOT, evalFile))
+    ? `\`${evalFile.replace('tests/v2/', '')}\``
+    : 'ausente';
+}
+
 function renderRow({ profile, arquitetura, persistencia, evalFile }) {
-  const hasEval = fs.existsSync(path.join(ROOT, evalFile));
   const status = STATUS_LABEL[profile.status] ?? profile.status;
-  const eval_ = hasEval ? `\`${evalFile.replace('tests/v2/', '')}\`` : 'ausente';
+  const eval_ = renderEval(evalFile);
   return `| \`${profile.id}\` | ${arquitetura} | ${persistencia} | ${status} | ${eval_} |`;
 }
 
@@ -62,6 +67,12 @@ function render() {
 | Profile ID | Arquitetura | Persistência | Status | Eval E2E |
 |---|---|---|---|---|
 ${rows}
+
+## Ambiente de desenvolvimento opcional
+
+| Profile | Opção | Ambiente | Eval E2E |
+|---|---|---|---|
+| \`${cleanDevContainerProfile.id}\` | \`--devcontainer\` | Dev Container com Node.js 22 | ${renderEval('tests/v2/eval-clean-devcontainer.test.js')} |
 
 ## Política
 

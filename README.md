@@ -39,6 +39,18 @@ npx fastify-boilerplate --profile modular --projectName meu-app --install --git
 Gerando por cima de um diretório que já existe e não está vazio, o CLI recusa com um erro
 explícito — use `--force` se a intenção é mesmo misturar/sobrescrever.
 
+### Dev Container opcional no Clean
+
+```bash
+npx fastify-boilerplate --profile clean --projectName meu-app --devcontainer
+```
+
+No wizard, escolha **Personalizado → Clean Architecture** para habilitar a opção.
+Com Docker ativo e a extensão **Dev Containers** instalada no VS Code, abra a
+pasta gerada e execute **Dev Containers: Reopen in Container**. O container
+instala as dependências com Node.js 22. Rode `npm run dev` no terminal do
+container e acesse `http://localhost:3000/health`.
+
 ---
 
 ## 📦 Profiles disponíveis
@@ -93,8 +105,9 @@ do trait correspondente para usar o novo executor.
    E2E também podem ser executados com `npm run test:e2e`. Esses comandos funcionam
    no PowerShell ou no cmd, inclusive em um checkout com espaços no caminho.
    Os evals geram projetos em diretórios temporários e instalam as dependências.
-   Para os perfis PostgreSQL, deixe o Docker Compose disponível (Docker Desktop
-   no Windows) e as portas locais 3000 e 5432 livres.
+   Os evals do Dev Container e dos perfis PostgreSQL usam Docker com containers
+   Linux (Docker Desktop no Windows). Para os perfis PostgreSQL, deixe também o
+   Docker Compose disponível e as portas locais 3000 e 5432 livres.
 3. Toda mudança que altera geração precisa atualizar entrada do CLI, dependências, arquivos,
    testes e documentação afetados — ver `AGENTS.md` e a constituição em
    `.specify/memory/constitution.md`.

@@ -23,7 +23,10 @@ const PROFILE_LOADERS = {
   'modular-postgres-kysely': async () => (await import('../lib/v2/profiles/modular-pg-kysely.js')).modularPgKyselyProfile,
   'modular-postgres-sequelize': async () => (await import('../lib/v2/profiles/modular-postgres-sequelize.js')).modularPgSequelizeProfile,
   mvc: async () => (await import('../lib/v2/profiles/mvc.js')).mvcProfile,
-  clean: async () => (await import('../lib/v2/profiles/clean.js')).cleanProfile
+  clean: async (useDevContainer) => {
+    const { cleanProfile, cleanDevContainerProfile } = await import('../lib/v2/profiles/clean.js');
+    return useDevContainer ? cleanDevContainerProfile : cleanProfile;
+  }
 };
 const v2Profiles = Object.keys(PROFILE_LOADERS);
 
@@ -34,6 +37,7 @@ async function main() {
   program
     .option('--profile <type>', 'Nome do profile determinístico (ex: modular-postgres-kysely)')
     .option('--traits <list>', 'Traits separados por vírgula (ex: eslint-basic,vitest)')
+    .option('--devcontainer', 'Gera um Dev Container para o profile clean')
     .option('--projectName <name>', 'Nome do projeto destino')
     .option('--install', 'Roda a instalação de dependências automaticamente após gerar o projeto')
     .option('--git', 'Inicializa um repositório git e cria o commit inicial')
@@ -45,6 +49,7 @@ async function main() {
   let selectedProfile = options.profile;
   let pName = options.projectName;
   let selectedTraits = options.traits ? options.traits.split(',') : [];
+  let useDevContainer = Boolean(options.devcontainer);
 
   // 1. Interactive prompt se o profile não for fornecido por flag
   if (!selectedProfile) {
@@ -109,6 +114,13 @@ async function main() {
           when: (ans) => ans.db === 'postgres'
         },
         {
+          name: 'devcontainer',
+          type: 'confirm',
+          message: 'Gerar Dev Container para desenvolvimento?',
+          default: false,
+          when: (ans) => ans.arch === 'clean' && !useDevContainer
+        },
+        {
           name: 'linter',
           type: 'list',
           message: '4. Linter e formatação:',
@@ -163,6 +175,7 @@ async function main() {
       selectedTraits.push(customAnswers.linter !== 'none' ? customAnswers.linter : 'disable:eslint');
       if (customAnswers.precommit) selectedTraits.push('husky-lint-staged');
       selectedTraits.push(customAnswers.testFramework !== 'none' ? customAnswers.testFramework : 'disable:test');
+      useDevContainer ||= customAnswers.devcontainer === true;
 
     } else {
       selectedProfile = initAnswers.profileChoice;
@@ -174,6 +187,11 @@ async function main() {
   // 2. V2 Bypass & Engine Execution
   if (!v2Profiles.includes(selectedProfile)) {
     console.error(red(`\nErro: Profile desconhecido ou não resolvido: ${selectedProfile}`));
+    process.exit(1);
+  }
+
+  if (useDevContainer && selectedProfile !== 'clean') {
+    console.error(red('\nErro: --devcontainer está disponível somente para o profile clean.'));
     process.exit(1);
   }
 
@@ -194,7 +212,7 @@ async function main() {
 
   console.log(blue(`\n> Iniciando motor V2... Resolvendo dependências para: ${selectedProfile}`));
 
-  const targetProfile = await PROFILE_LOADERS[selectedProfile]();
+  const targetProfile = await PROFILE_LOADERS[selectedProfile](useDevContainer);
 
   // Resolver traits (merging explicit traits with profile default traits)
   const finalTraits = new Set(targetProfile.defaultTraits || []);
